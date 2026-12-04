@@ -1,20 +1,24 @@
-import { AbsoluteFill, Audio, Sequence, staticFile } from 'remotion';
+import { AbsoluteFill, Audio, Sequence, staticFile, useVideoConfig } from 'remotion';
+import { useMemo } from 'react';
 import type { FC } from 'react';
-import {
-  AUDIO,
-  AUDIO_START_FRAME,
-  PALETTE,
-  SEGMENT,
-  lineHoldFrames,
-  lineSequenceFrames,
-  lineStartFrame,
-} from './config';
+import { AUDIO, PALETTE, TIMING } from './config';
+import { LRC, parseLrc } from './lyrics';
+import { resolveSegment, secondsToFrames } from './timing';
+import type { SegmentProps } from './timing';
 import { LyricLine } from './components/LyricLine';
 import { NightSkyline } from './components/NightSkyline';
 import { Snowfall } from './components/Snowfall';
 import { StreetLamp } from './components/StreetLamp';
 
-export const LyricVideo: FC = () => {
+export const LyricVideo: FC<SegmentProps> = (props) => {
+  const { fps } = useVideoConfig();
+
+  const segment = useMemo(() => resolveSegment(parseLrc(LRC), props, fps), [props, fps]);
+
+  const audioStartFrame =
+    secondsToFrames(props.firstLineStartSeconds, fps) +
+    secondsToFrames(AUDIO.latencyMs / 1000, fps);
+
   return (
     <AbsoluteFill
       style={{
@@ -22,21 +26,21 @@ export const LyricVideo: FC = () => {
         overflow: 'hidden',
       }}
     >
-      <Audio src={staticFile(AUDIO.fileName)} startFrom={AUDIO_START_FRAME} />
+      <Audio src={staticFile(AUDIO.fileName)} startFrom={audioStartFrame} />
 
       <NightSkyline />
       <StreetLamp />
 
-      {SEGMENT.map((line, index) => (
+      {segment.lines.map((line) => (
         <Sequence
-          key={line.english}
-          from={lineStartFrame(index)}
-          durationInFrames={lineSequenceFrames(index)}
+          key={`${line.startFrame}-${line.english}`}
+          from={line.startFrame}
+          durationInFrames={line.holdFrames + secondsToFrames(TIMING.lineTailSeconds, fps)}
         >
           <LyricLine
             english={line.english}
             indonesian={line.indonesian}
-            holdFrames={lineHoldFrames(index)}
+            holdFrames={line.holdFrames}
           />
         </Sequence>
       ))}

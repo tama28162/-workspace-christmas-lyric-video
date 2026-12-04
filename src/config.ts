@@ -4,7 +4,24 @@ export const VIDEO = {
   height: 1080,
 } as const;
 
-const secondsToFrames = (seconds: number): number => Math.round(seconds * VIDEO.fps);
+export const AUDIO = {
+  fileName: 'merry-christmas-please-dont-call.mp3',
+  latencyMs: 0,
+} as const;
+
+export const MUSIC = {
+  bpm: 112,
+  pulseScalePercent: 0.015,
+} as const;
+
+export const TIMING = {
+  lineEnterSeconds: 0.87,
+  lineExitSeconds: 0.8,
+  lineTailSeconds: 0.47,
+  translationDelaySeconds: 0.27,
+  lastLineHoldSeconds: 3.2,
+  outroSeconds: 1.4,
+} as const;
 
 export const PALETTE = {
   skyTop: '#04070f',
@@ -15,6 +32,7 @@ export const PALETTE = {
   snowGroundLit: '#8d9cb4',
   snowGroundShade: '#3a465c',
   lampGlow: '#ffc46b',
+  lampGlowRgb: '255, 196, 107',
   lampCore: '#ffe9c4',
   lampMetal: '#131b2b',
   lampMetalHighlight: '#26324a',
@@ -41,59 +59,6 @@ export const TEXT = {
   translationMarginTopPx: 26,
 } as const;
 
-export const TIMING = {
-  lineEnterFrames: secondsToFrames(0.87),
-  lineExitFrames: secondsToFrames(0.8),
-  lineTailFrames: secondsToFrames(0.47),
-  translationDelayFrames: secondsToFrames(0.27),
-  lastLineHoldFrames: secondsToFrames(3.2),
-  outroFrames: secondsToFrames(1.4),
-} as const;
-
-export type LyricLine = {
-  english: string;
-  indonesian: string;
-  startSeconds: number;
-};
-
-export const SEGMENT: readonly LyricLine[] = [
-  {
-    english: 'Oh golden boy you shined a light on our home',
-    indonesian: 'Oh anak emas, kau menerangi rumah kita',
-    startSeconds: 82.17,
-  },
-  {
-    english: 'And at your best you were magic we were sold',
-    indonesian: 'Dan saat terbaikmu, kau seperti sihir yang membuat kita terpikat',
-    startSeconds: 87.35,
-  },
-  {
-    english: "But don't tell em what you told me",
-    indonesian: 'Tapi jangan beri tahu mereka apa yang kau katakan padaku',
-    startSeconds: 90.69,
-  },
-];
-
-export const AUDIO = {
-  fileName: 'merry-christmas-please-dont-call.mp3',
-} as const;
-
-export const lineStartFrame = (index: number): number =>
-  secondsToFrames(SEGMENT[index].startSeconds - SEGMENT[0].startSeconds);
-
-export const AUDIO_START_FRAME = secondsToFrames(SEGMENT[0].startSeconds);
-
-export const lineHoldFrames = (index: number): number =>
-  index < SEGMENT.length - 1
-    ? lineStartFrame(index + 1) - lineStartFrame(index)
-    : TIMING.lastLineHoldFrames;
-
-export const lineSequenceFrames = (index: number): number =>
-  lineHoldFrames(index) + TIMING.lineTailFrames;
-
-export const SEGMENT_DURATION_IN_FRAMES =
-  lineStartFrame(SEGMENT.length - 1) + lineHoldFrames(SEGMENT.length - 1) + TIMING.outroFrames;
-
 export const FLICKER = {
   cycleSeconds: 41 / 30,
   dropoutStartSeconds: 33 / 30,
@@ -110,7 +75,7 @@ export const streetLightFlicker = (frame: number, fps: number): number => {
   const dropout =
     cycle >= FLICKER.dropoutStartSeconds && cycle < FLICKER.dropoutEndSeconds
       ? FLICKER.dropoutOpacity
-      : cycle < FLICKER.recoveryEndSeconds
+      : cycle >= FLICKER.dropoutEndSeconds && cycle < FLICKER.recoveryEndSeconds
         ? FLICKER.recoveryOpacity
         : 1;
   const breathe =
@@ -121,11 +86,33 @@ export const streetLightFlicker = (frame: number, fps: number): number => {
 };
 
 export const SNOW = {
-  flakeCount: 64,
-  seed: 1912,
-  minFallPercentPerSecond: 1.8,
-  maxFallPercentPerSecond: 5.4,
   driftPeriodSeconds: (2 * Math.PI * 48) / 30,
+  sizePxMin: 2,
+  sizePxMax: 6,
+  opacityMin: 0.25,
+  opacityMax: 0.7,
+  speedPercentPerSecondMin: 1.8,
+  speedPercentPerSecondMax: 5.4,
+  driftPxMin: 10,
+  driftPxMax: 26,
+  layers: [
+    {
+      flakeCount: 40,
+      seed: 1912,
+      sizeScale: 0.65,
+      speedScale: 0.55,
+      opacityScale: 0.7,
+      driftScale: 0.7,
+    },
+    {
+      flakeCount: 24,
+      seed: 4711,
+      sizeScale: 1,
+      speedScale: 1,
+      opacityScale: 1,
+      driftScale: 1,
+    },
+  ],
 } as const;
 
 export const SKY = {
