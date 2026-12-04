@@ -50,7 +50,14 @@ export const StreetLamp: FC = () => {
           <rect x={83} y={30} width={44} height={10} rx={2} fill={PALETTE.lampMetalHighlight} />
           <rect x={89} y={40} width={32} height={26} rx={3} fill={PALETTE.lampMetal} />
           <rect x={100} y={74} width={10} height={470} fill={PALETTE.lampMetal} />
-          <rect x={94} y={74} width={3} height={470} fill={PALETTE.lampMetalHighlight} opacity={0.6} />
+          <rect
+            x={94}
+            y={74}
+            width={3}
+            height={470}
+            fill={PALETTE.lampMetalHighlight}
+            opacity={0.6}
+          />
           <rect x={92} y={150} width={26} height={6} rx={2} fill={PALETTE.lampMetal} />
           <rect x={90} y={524} width={30} height={20} rx={3} fill={PALETTE.lampMetal} />
           <rect x={80} y={544} width={50} height={14} rx={3} fill={PALETTE.lampMetalHighlight} />

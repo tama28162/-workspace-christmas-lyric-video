@@ -91,6 +91,7 @@ export const PALETTE = {
   textFuture: '#5d6a82',
   textSecondary: '#93a1b8',
   textShadow: '0 2px 26px rgba(3, 6, 14, 0.9)',
+  outroFade: '#000000',
 } as const;
 
 export const TEXT = {
@@ -120,9 +121,9 @@ export const streetLightFlicker = (frame: number, fps: number): number => {
         ? FLICKER.recoveryOpacity
         : 1;
   const breathe =
-    1 - FLICKER.breatheDepth +
-    FLICKER.breatheDepth *
-      Math.sin(((frame / fps) / FLICKER.breathePeriodSeconds) * Math.PI * 2);
+    1 -
+    FLICKER.breatheDepth +
+    FLICKER.breatheDepth * Math.sin((frame / fps / FLICKER.breathePeriodSeconds) * Math.PI * 2);
   return Math.min(1, dropout * breathe);
 };
 

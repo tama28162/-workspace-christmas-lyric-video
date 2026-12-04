@@ -53,17 +53,33 @@ registered via `@font-face` in `src/fonts.ts`, gated behind `delayRender` so ren
 the font files — no network requests at render time. Both families are distributed under the SIL
 Open Font License (`public/fonts/OFL.txt`).
 
+## Subtitles
+
+`npm run subtitles` writes `out/segment.srt` and `out/segment.vtt` from the same LRC data and
+segment resolution the video uses, so cues always match the rendered timing (frame-aligned). Pass
+the same props JSON as the renderer to export a different segment:
+
+```bash
+npm run subtitles -- '{"firstLineStartSeconds":82.17,"lineCount":3,"format":"landscape"}'
+```
+
+Each cue carries the English line with the Indonesian translation underneath.
+
 ## Commands
 
 ```bash
 npm install
 npm run dev      # Remotion Studio
 npm run lint     # eslint + tsc
-npm test         # vitest (timing, parser, flicker determinism)
+npm test         # vitest (timing, parser, subtitles, flicker determinism)
 npm run build    # remotion bundle
-npm run render   # default segment to out/segment.mp4
+npm run render   # default segment to out/segment.mp4 (h264, crf 16)
+npm run subtitles     # SRT + WebVTT to out/
 npm run visual-check  # render 5 stills and pixel-compare against docs/golden
+npm run format:check  # prettier
 ```
+
+Code is licensed under MIT (`LICENSE`); the bundled fonts keep their SIL OFL notice.
 
 `npm run visual-check` fails when a rendered frame drifts more than 0.5% from its golden image;
 regenerate the goldens with `npx remotion still ... --scale=0.5` after an intentional visual
@@ -81,5 +97,6 @@ All magic values live in `src/config.ts`:
 
 The street-lamp flicker (`streetLightFlicker`), snowfall, and star twinkle are deterministic
 functions of `useCurrentFrame()` expressed in seconds; the lamp's dropout also casts a soft warm
-glow on the current lyric line, and upcoming karaoke words render dimmer. The word-highlight
+glow on the current lyric line, upcoming karaoke words render dimmer, and the segment fades to
+black across `TIMING.outroSeconds`. The word-highlight
 boundary is a length-weighted approximation of the vocal, not word-accurate transcription.

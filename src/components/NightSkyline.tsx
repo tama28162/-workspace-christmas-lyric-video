@@ -72,7 +72,7 @@ export const NightSkyline: FC = () => {
           0.3 +
           0.4 *
             (0.5 +
-              0.5 * Math.sin(((frame / fps) / SKY.twinklePeriodSeconds) * Math.PI * 2 + star.phase));
+              0.5 * Math.sin((frame / fps / SKY.twinklePeriodSeconds) * Math.PI * 2 + star.phase));
         const sizePx = star.radiusPx * 2 * starScale;
         return (
           <div

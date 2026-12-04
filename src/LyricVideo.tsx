@@ -2,6 +2,7 @@ import {
   AbsoluteFill,
   Audio,
   Sequence,
+  interpolate,
   staticFile,
   useCurrentFrame,
   useVideoConfig,
@@ -29,6 +30,12 @@ export const LyricVideo: FC<SegmentProps> = (props) => {
 
   const progress = durationInFrames > 1 ? Math.min(frame / (durationInFrames - 1), 1) : 0;
   const zoom = 1 + CAMERA.pushInScale * progress;
+
+  const outroStartFrame = durationInFrames - secondsToFrames(TIMING.outroSeconds, fps);
+  const outroFade = interpolate(frame, [outroStartFrame, durationInFrames - 1], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
 
   return (
     <AbsoluteFill
@@ -76,6 +83,14 @@ export const LyricVideo: FC<SegmentProps> = (props) => {
         style={{
           background:
             'radial-gradient(ellipse at 50% 46%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.55) 100%)',
+          pointerEvents: 'none',
+        }}
+      />
+
+      <AbsoluteFill
+        style={{
+          background: PALETTE.outroFade,
+          opacity: outroFade,
           pointerEvents: 'none',
         }}
       />

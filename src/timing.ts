@@ -16,6 +16,12 @@ export type SegmentProps = {
   format: VideoFormatName;
 };
 
+export const defaultSegmentProps: SegmentProps = {
+  firstLineStartSeconds: 82.17,
+  lineCount: 3,
+  format: 'landscape',
+};
+
 export type ResolvedLine = {
   english: string;
   indonesian: string | null;
@@ -28,8 +34,7 @@ export type ResolvedSegment = {
   durationInFrames: number;
 };
 
-export const secondsToFrames = (seconds: number, fps: number): number =>
-  Math.round(seconds * fps);
+export const secondsToFrames = (seconds: number, fps: number): number => Math.round(seconds * fps);
 
 const EPSILON_SECONDS = 1e-6;
 
@@ -80,6 +85,7 @@ export const resolveSegment = (
   });
 
   const last = lines[lines.length - 1];
-  const durationInFrames = last.startFrame + last.holdFrames + secondsToFrames(TIMING.outroSeconds, fps);
+  const durationInFrames =
+    last.startFrame + last.holdFrames + secondsToFrames(TIMING.outroSeconds, fps);
   return { lines, durationInFrames };
 };

@@ -7,7 +7,11 @@ const LINES = parseLrc(LRC);
 
 describe('resolveSegment', () => {
   it('resolves the default segment with monotonic, non-overlapping lines', () => {
-    const segment = resolveSegment(LINES, { firstLineStartSeconds: 82.17, lineCount: 3, format: 'landscape' });
+    const segment = resolveSegment(LINES, {
+      firstLineStartSeconds: 82.17,
+      lineCount: 3,
+      format: 'landscape',
+    });
     expect(segment.lines).toHaveLength(3);
     expect(segment.lines[0].startFrame).toBe(0);
     expect(segment.lines.map((line) => line.english)).toEqual([
@@ -24,9 +28,17 @@ describe('resolveSegment', () => {
   });
 
   it('attaches translations only to translated lines', () => {
-    const segment = resolveSegment(LINES, { firstLineStartSeconds: 82.17, lineCount: 3, format: 'landscape' });
+    const segment = resolveSegment(LINES, {
+      firstLineStartSeconds: 82.17,
+      lineCount: 3,
+      format: 'landscape',
+    });
     expect(segment.lines.every((line) => line.indonesian !== null)).toBe(true);
-    const verse = resolveSegment(LINES, { firstLineStartSeconds: 5.1, lineCount: 2, format: 'landscape' });
+    const verse = resolveSegment(LINES, {
+      firstLineStartSeconds: 5.1,
+      lineCount: 2,
+      format: 'landscape',
+    });
     expect(verse.lines.every((line) => line.indonesian === null)).toBe(true);
   });
 
@@ -57,31 +69,48 @@ describe('resolveSegment', () => {
   });
 
   it('throws for empty ranges, non-integer counts, and truncated songs', () => {
-    expect(() => resolveSegment(LINES, { firstLineStartSeconds: 999, lineCount: 3, format: 'landscape' })).toThrow();
-    expect(() => resolveSegment(LINES, { firstLineStartSeconds: 82.17, lineCount: 0, format: 'landscape' })).toThrow();
-    expect(() => resolveSegment(LINES, { firstLineStartSeconds: 82.17, lineCount: 99, format: 'landscape' })).toThrow();
+    expect(() =>
+      resolveSegment(LINES, { firstLineStartSeconds: 999, lineCount: 3, format: 'landscape' }),
+    ).toThrow();
+    expect(() =>
+      resolveSegment(LINES, { firstLineStartSeconds: 82.17, lineCount: 0, format: 'landscape' }),
+    ).toThrow();
+    expect(() =>
+      resolveSegment(LINES, { firstLineStartSeconds: 82.17, lineCount: 99, format: 'landscape' }),
+    ).toThrow();
   });
 });
 
 describe('segmentPropsSchema', () => {
   it('accepts both formats with valid ranges', () => {
     expect(
-      segmentPropsSchema.safeParse({ firstLineStartSeconds: 82.17, lineCount: 3, format: 'landscape' }).success,
+      segmentPropsSchema.safeParse({
+        firstLineStartSeconds: 82.17,
+        lineCount: 3,
+        format: 'landscape',
+      }).success,
     ).toBe(true);
     expect(
-      segmentPropsSchema.safeParse({ firstLineStartSeconds: 5.1, lineCount: 6, format: 'portrait' }).success,
+      segmentPropsSchema.safeParse({ firstLineStartSeconds: 5.1, lineCount: 6, format: 'portrait' })
+        .success,
     ).toBe(true);
   });
 
   it('rejects unknown formats and invalid counts', () => {
     expect(
-      segmentPropsSchema.safeParse({ firstLineStartSeconds: 82.17, lineCount: 3, format: 'square' }).success,
+      segmentPropsSchema.safeParse({ firstLineStartSeconds: 82.17, lineCount: 3, format: 'square' })
+        .success,
     ).toBe(false);
     expect(
-      segmentPropsSchema.safeParse({ firstLineStartSeconds: 82.17, lineCount: 0, format: 'landscape' }).success,
+      segmentPropsSchema.safeParse({
+        firstLineStartSeconds: 82.17,
+        lineCount: 0,
+        format: 'landscape',
+      }).success,
     ).toBe(false);
     expect(
-      segmentPropsSchema.safeParse({ firstLineStartSeconds: -1, lineCount: 3, format: 'landscape' }).success,
+      segmentPropsSchema.safeParse({ firstLineStartSeconds: -1, lineCount: 3, format: 'landscape' })
+        .success,
     ).toBe(false);
   });
 });
