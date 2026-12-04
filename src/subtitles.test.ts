@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { defaultSegmentProps } from './timing';
-import { buildSubtitles, formatTimestamp, toSrt, toVtt } from './subtitles';
+import { buildSongSubtitles, buildSubtitles, formatTimestamp, toSrt, toVtt } from './subtitles';
 
 const cues = buildSubtitles(defaultSegmentProps, 60);
 
@@ -39,6 +39,25 @@ describe('buildSubtitles', () => {
 
   it('ends the last cue after its hold window', () => {
     expect(cues[2].endSeconds - cues[2].startSeconds).toBeCloseTo(3.2, 9);
+  });
+});
+
+describe('buildSongSubtitles', () => {
+  const songCues = buildSongSubtitles(60);
+
+  it('produces one bilingual cue per line with absolute song timestamps', () => {
+    expect(songCues).toHaveLength(52);
+    expect(songCues[0].startSeconds).toBeCloseTo(5.27, 2);
+    expect(songCues[0].english).toBe('To the tempo of your uptight');
+    expect(songCues[0].indonesian).toBe('Dengan irama keteganganmu');
+    expect(songCues[51].english).toBe("Please don't call me");
+  });
+
+  it('keeps cues sequential across the whole song', () => {
+    for (let i = 1; i < songCues.length; i += 1) {
+      expect(songCues[i - 1].endSeconds).toBe(songCues[i].startSeconds);
+      expect(songCues[i].startSeconds).toBeGreaterThan(songCues[i - 1].startSeconds);
+    }
   });
 });
 

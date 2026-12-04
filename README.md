@@ -31,8 +31,22 @@ npx remotion render src/index.ts ChristmasPleaseDontCallSegment out/segment.mp4 
 
 `firstLineStartSeconds` picks the first sung line, `lineCount` how many lines to include; each
 line holds until the next vocal entry, and the composition duration is derived automatically.
-Translations are attached by exact line text in `TRANSLATIONS` — lines without one render
-English-only.
+Translations are attached by exact line text in `TRANSLATIONS` — every bundled line has one.
+
+## Full song
+
+The `ChristmasPleaseDontCallFullSong` composition renders the entire song from the first verse to
+the final fade, playing the audio from 0 and showing all 52 lines at their absolute timestamps:
+
+```bash
+npm run render:full            # out/full-song.mp4 (h264, crf 18)
+npm run subtitles:full         # out/full-song.srt + out/full-song.vtt
+npx remotion render src/index.ts ChristmasPleaseDontCallFullSong out/full-song-vertical.mp4 \
+  --props='{"format":"portrait"}'
+```
+
+The final line holds until the end of the audio (`AUDIO.durationSeconds`) plus the outro fade;
+rapid outro lines scale their enter/exit animations to fit their holds.
 
 ## Formats
 
@@ -75,7 +89,9 @@ npm run lint     # eslint + tsc
 npm test         # vitest (timing, parser, subtitles, flicker determinism)
 npm run build    # remotion bundle
 npm run render   # default segment to out/segment.mp4 (h264, crf 16)
+npm run render:full   # whole song to out/full-song.mp4 (h264, crf 18)
 npm run subtitles     # SRT + WebVTT to out/
+npm run subtitles:full # full-song SRT + WebVTT to out/
 npm run visual-check  # render 5 stills and pixel-compare against docs/golden
 npm run format:check  # prettier
 ```
@@ -90,7 +106,7 @@ change.
 
 All magic values live in `src/config.ts`:
 
-- `VIDEO` — fps and resolution; `AUDIO` — file name and playback latency calibration.
+- `VIDEO` — fps and resolution; `AUDIO` — file name, playback latency calibration, and duration.
 - `MUSIC` — song BPM driving the subtle per-beat text pulse.
 - `TIMING` — enter/exit/tail, translation delay, last-line hold, outro (in seconds, converted to
   frames from `VIDEO.fps`, so changing the frame rate keeps wall-clock timing).

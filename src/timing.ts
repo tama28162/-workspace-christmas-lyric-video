@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { TIMING, VIDEO } from './config';
+import { AUDIO, TIMING, VIDEO } from './config';
 import { translatedLine } from './lyrics';
 import type { LrcLine } from './lyrics';
 import type { KaraokeWord } from './karaoke';
@@ -29,6 +29,52 @@ export type ResolvedLine = {
   startFrame: number;
   holdFrames: number;
   words: KaraokeWord[];
+};
+
+export type ResolvedSong = {
+  lines: ResolvedLine[];
+  durationInFrames: number;
+};
+
+export const songPropsSchema = z.object({
+  format: z.enum(['landscape', 'portrait']),
+});
+
+export type SongProps = {
+  format: VideoFormatName;
+};
+
+export const defaultSongProps: SongProps = {
+  format: 'landscape',
+};
+
+export const resolveSong = (lrcLines: LrcLine[], fps: number = VIDEO.fps): ResolvedSong => {
+  if (lrcLines.length === 0) {
+    throw new Error('The song has no lyric lines');
+  }
+
+  const lines = lrcLines.map((line, index) => {
+    const endSeconds =
+      index < lrcLines.length - 1
+        ? lrcLines[index + 1].startSeconds
+        : Math.max(line.startSeconds + TIMING.lastLineHoldSeconds, AUDIO.durationSeconds);
+    const startFrame = secondsToFrames(line.startSeconds, fps);
+    return {
+      english: line.text,
+      indonesian: translatedLine(line.text),
+      startFrame,
+      holdFrames: Math.max(1, secondsToFrames(endSeconds, fps) - startFrame),
+      words: line.words.map((word) => ({
+        text: word.text,
+        startFrame: Math.max(0, secondsToFrames(word.startSeconds - line.startSeconds, fps)),
+      })),
+    };
+  });
+
+  const last = lines[lines.length - 1];
+  const durationInFrames =
+    last.startFrame + last.holdFrames + secondsToFrames(TIMING.outroSeconds, fps);
+  return { lines, durationInFrames };
 };
 
 export type ResolvedSegment = {

@@ -36,6 +36,8 @@
     "render": "remotion render src/index.ts ChristmasPleaseDontCallSegment out/segment.mp4 --codec=h264 --crf=16",
     "visual-check": "node scripts/visual-check.mjs",
     "subtitles": "node scripts/export-subtitles.mjs",
+    "subtitles:full": "node scripts/export-subtitles.mjs full",
+    "render:full": "remotion render src/index.ts ChristmasPleaseDontCallFullSong out/full-song.mp4 --codec=h264 --crf=18",
     "format:check": "prettier --check src scripts"
   },
   "allowScripts": {

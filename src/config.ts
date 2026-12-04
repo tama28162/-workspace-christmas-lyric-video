@@ -41,6 +41,7 @@ export const formatForSize = (width: number, height: number): VideoFormatName =>
 export const AUDIO = {
   fileName: 'merry-christmas-please-dont-call.mp3',
   latencyMs: 0,
+  durationSeconds: 199.52,
 } as const;
 
 export const MUSIC = {

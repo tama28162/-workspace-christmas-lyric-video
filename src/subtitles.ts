@@ -1,6 +1,6 @@
 import { VIDEO } from './config';
 import { LRC, parseLrc } from './lyrics';
-import { resolveSegment } from './timing';
+import { resolveSegment, resolveSong } from './timing';
 import type { ResolvedSegment, SegmentProps } from './timing';
 
 export type SubtitleCue = {
@@ -22,6 +22,9 @@ export const segmentCues = (segment: ResolvedSegment, fps: number): SubtitleCue[
 
 export const buildSubtitles = (props: SegmentProps, fps: number = VIDEO.fps): SubtitleCue[] =>
   segmentCues(resolveSegment(parseLrc(LRC), props, fps), fps);
+
+export const buildSongSubtitles = (fps: number = VIDEO.fps): SubtitleCue[] =>
+  segmentCues(resolveSong(parseLrc(LRC), fps), fps);
 
 export const formatTimestamp = (seconds: number, decimalSeparator: ',' | '.'): string => {
   if (!Number.isFinite(seconds) || seconds < 0) {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { TIMING, VIDEO } from './config';
+import { AUDIO, TIMING, VIDEO } from './config';
 import { LRC, parseLrc } from './lyrics';
-import { resolveSegment, segmentPropsSchema } from './timing';
+import { resolveSegment, resolveSong, segmentPropsSchema, songPropsSchema } from './timing';
 
 const LINES = parseLrc(LRC);
 
@@ -105,6 +105,51 @@ describe('resolveSegment', () => {
     expect(() =>
       resolveSegment(LINES, { firstLineStartSeconds: 82.17, lineCount: 99, format: 'landscape' }),
     ).toThrow();
+  });
+});
+
+describe('resolveSong', () => {
+  it('resolves every line at absolute frames with monotonic, non-overlapping timing', () => {
+    const song = resolveSong(parseLrc(LRC));
+    expect(song.lines).toHaveLength(52);
+    expect(song.lines[0].startFrame).toBe(Math.round(5.27 * VIDEO.fps));
+    for (let i = 1; i < song.lines.length; i += 1) {
+      const previous = song.lines[i - 1];
+      expect(song.lines[i].startFrame).toBeGreaterThan(previous.startFrame);
+      expect(previous.startFrame + previous.holdFrames).toBeLessThanOrEqual(
+        song.lines[i].startFrame,
+      );
+    }
+  });
+
+  it('extends the final line to the end of the audio plus the outro', () => {
+    const song = resolveSong(parseLrc(LRC));
+    const last = song.lines[song.lines.length - 1];
+    const expectedHold =
+      Math.round(AUDIO.durationSeconds * VIDEO.fps) - Math.round(183.51 * VIDEO.fps);
+    expect(last.holdFrames).toBe(expectedHold);
+    expect(song.durationInFrames).toBe(
+      last.startFrame + last.holdFrames + Math.round(TIMING.outroSeconds * VIDEO.fps),
+    );
+  });
+
+  it('attaches translations and word timings to every line', () => {
+    const song = resolveSong(parseLrc(LRC), 60);
+    expect(song.lines.every((line) => line.indonesian !== null)).toBe(true);
+    expect(song.lines.every((line) => line.words.length > 0)).toBe(true);
+    expect(song.lines[0].words[0].startFrame).toBe(0);
+  });
+
+  it('throws for an empty song', () => {
+    expect(() => resolveSong([])).toThrow();
+  });
+});
+
+describe('songPropsSchema', () => {
+  it('accepts both formats and rejects unknown ones', () => {
+    expect(songPropsSchema.safeParse({ format: 'landscape' }).success).toBe(true);
+    expect(songPropsSchema.safeParse({ format: 'portrait' }).success).toBe(true);
+    expect(songPropsSchema.safeParse({ format: 'square' }).success).toBe(false);
   });
 });
 
