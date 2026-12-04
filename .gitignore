@@ -1,0 +1,13 @@
+node_modules
+dist
+.DS_Store
+.env
+
+# Ignore the output video from Git but not videos you import into src/.
+out
+
+# Bundled output
+build
+
+# Licensed song recording stays local; see README (Audio).
+public/*.mp3
