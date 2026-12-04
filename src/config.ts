@@ -1,8 +1,10 @@
 export const VIDEO = {
-  fps: 30,
+  fps: 60,
   width: 1920,
   height: 1080,
 } as const;
+
+const secondsToFrames = (seconds: number): number => Math.round(seconds * VIDEO.fps);
 
 export const PALETTE = {
   skyTop: '#04070f',
@@ -40,76 +42,96 @@ export const TEXT = {
 } as const;
 
 export const TIMING = {
-  introFrames: 36,
-  lineEnterFrames: 26,
-  lineExitFrames: 24,
-  lineHoldFrames: 96,
-  lineDelayFrames: 14,
-  translationDelayFrames: 8,
-  outroFrames: 42,
+  lineEnterFrames: secondsToFrames(0.87),
+  lineExitFrames: secondsToFrames(0.8),
+  lineTailFrames: secondsToFrames(0.47),
+  translationDelayFrames: secondsToFrames(0.27),
+  lastLineHoldFrames: secondsToFrames(3.2),
+  outroFrames: secondsToFrames(1.4),
 } as const;
 
 export type LyricLine = {
   english: string;
   indonesian: string;
+  startSeconds: number;
 };
 
 export const SEGMENT: readonly LyricLine[] = [
   {
     english: 'Oh golden boy you shined a light on our home',
     indonesian: 'Oh anak emas, kau menerangi rumah kita',
+    startSeconds: 82.17,
   },
   {
     english: 'And at your best you were magic we were sold',
     indonesian: 'Dan saat terbaikmu, kau seperti sihir yang membuat kita terpikat',
+    startSeconds: 87.35,
   },
   {
     english: "But don't tell em what you told me",
     indonesian: 'Tapi jangan beri tahu mereka apa yang kau katakan padaku',
+    startSeconds: 90.69,
   },
 ];
 
-export const LINE_SEQUENCE_FRAMES = TIMING.lineHoldFrames + TIMING.lineDelayFrames;
+export const AUDIO = {
+  fileName: 'merry-christmas-please-dont-call.mp3',
+} as const;
 
 export const lineStartFrame = (index: number): number =>
-  TIMING.introFrames + index * LINE_SEQUENCE_FRAMES;
+  secondsToFrames(SEGMENT[index].startSeconds - SEGMENT[0].startSeconds);
+
+export const AUDIO_START_FRAME = secondsToFrames(SEGMENT[0].startSeconds);
+
+export const lineHoldFrames = (index: number): number =>
+  index < SEGMENT.length - 1
+    ? lineStartFrame(index + 1) - lineStartFrame(index)
+    : TIMING.lastLineHoldFrames;
+
+export const lineSequenceFrames = (index: number): number =>
+  lineHoldFrames(index) + TIMING.lineTailFrames;
 
 export const SEGMENT_DURATION_IN_FRAMES =
-  lineStartFrame(SEGMENT.length - 1) + TIMING.lineHoldFrames + TIMING.outroFrames;
+  lineStartFrame(SEGMENT.length - 1) + lineHoldFrames(SEGMENT.length - 1) + TIMING.outroFrames;
 
 export const FLICKER = {
-  cycleFrames: 41,
-  dropoutStartFrame: 33,
-  dropoutEndFrame: 35,
+  cycleSeconds: 41 / 30,
+  dropoutStartSeconds: 33 / 30,
+  dropoutEndSeconds: 36 / 30,
+  recoveryEndSeconds: 37 / 30,
   dropoutOpacity: 0.16,
   recoveryOpacity: 0.55,
-  breathePeriodFrames: 7,
+  breathePeriodSeconds: (2 * Math.PI * 7) / 30,
   breatheDepth: 0.12,
 } as const;
 
-export const streetLightFlicker = (frame: number): number => {
-  const cycle = frame % FLICKER.cycleFrames;
+export const streetLightFlicker = (frame: number, fps: number): number => {
+  const cycle = (frame / fps) % FLICKER.cycleSeconds;
   const dropout =
-    cycle >= FLICKER.dropoutStartFrame && cycle <= FLICKER.dropoutEndFrame
+    cycle >= FLICKER.dropoutStartSeconds && cycle < FLICKER.dropoutEndSeconds
       ? FLICKER.dropoutOpacity
-      : cycle === FLICKER.dropoutEndFrame + 1
+      : cycle < FLICKER.recoveryEndSeconds
         ? FLICKER.recoveryOpacity
         : 1;
   const breathe =
     1 - FLICKER.breatheDepth +
-    FLICKER.breatheDepth * Math.sin(frame / FLICKER.breathePeriodFrames);
+    FLICKER.breatheDepth *
+      Math.sin(((frame / fps) / FLICKER.breathePeriodSeconds) * Math.PI * 2);
   return Math.min(1, dropout * breathe);
 };
 
 export const SNOW = {
   flakeCount: 64,
   seed: 1912,
+  minFallPercentPerSecond: 1.8,
+  maxFallPercentPerSecond: 5.4,
+  driftPeriodSeconds: (2 * Math.PI * 48) / 30,
 } as const;
 
 export const SKY = {
   starCount: 90,
   maxStarHeightPercent: 62,
-  twinklePeriodFrames: 14,
+  twinklePeriodSeconds: (2 * Math.PI * 14) / 30,
   seed: 405,
 } as const;
 

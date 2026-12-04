@@ -1,6 +1,14 @@
-import { AbsoluteFill, Sequence } from 'remotion';
+import { AbsoluteFill, Audio, Sequence, staticFile } from 'remotion';
 import type { FC } from 'react';
-import { LINE_SEQUENCE_FRAMES, PALETTE, SEGMENT, lineStartFrame } from './config';
+import {
+  AUDIO,
+  AUDIO_START_FRAME,
+  PALETTE,
+  SEGMENT,
+  lineHoldFrames,
+  lineSequenceFrames,
+  lineStartFrame,
+} from './config';
 import { LyricLine } from './components/LyricLine';
 import { NightSkyline } from './components/NightSkyline';
 import { Snowfall } from './components/Snowfall';
@@ -14,6 +22,8 @@ export const LyricVideo: FC = () => {
         overflow: 'hidden',
       }}
     >
+      <Audio src={staticFile(AUDIO.fileName)} startFrom={AUDIO_START_FRAME} />
+
       <NightSkyline />
       <StreetLamp />
 
@@ -21,9 +31,13 @@ export const LyricVideo: FC = () => {
         <Sequence
           key={line.english}
           from={lineStartFrame(index)}
-          durationInFrames={LINE_SEQUENCE_FRAMES}
+          durationInFrames={lineSequenceFrames(index)}
         >
-          <LyricLine english={line.english} indonesian={line.indonesian} />
+          <LyricLine
+            english={line.english}
+            indonesian={line.indonesian}
+            holdFrames={lineHoldFrames(index)}
+          />
         </Sequence>
       ))}
 

@@ -8,3 +8,6 @@ out
 
 # Bundled output
 build
+
+# Licensed song recording stays local; see README (Audio).
+public/*.mp3

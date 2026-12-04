@@ -1,4 +1,4 @@
-import { AbsoluteFill, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
 import { useMemo } from 'react';
 import type { FC } from 'react';
 import { PALETTE, SNOW } from '../config';
@@ -7,7 +7,7 @@ import { createSeededRandom } from '../random';
 type Flake = {
   xPercent: number;
   startYPercent: number;
-  speedPercentPerFrame: number;
+  speedPercentPerSecond: number;
   driftPx: number;
   sizePx: number;
   opacity: number;
@@ -16,13 +16,16 @@ type Flake = {
 
 export const Snowfall: FC = () => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
 
   const flakes = useMemo<Flake[]>(() => {
     const random = createSeededRandom(SNOW.seed);
     return Array.from({ length: SNOW.flakeCount }, () => ({
       xPercent: random() * 100,
       startYPercent: random() * 120 - 10,
-      speedPercentPerFrame: 0.06 + random() * 0.12,
+      speedPercentPerSecond:
+        SNOW.minFallPercentPerSecond +
+        random() * (SNOW.maxFallPercentPerSecond - SNOW.minFallPercentPerSecond),
       driftPx: 10 + random() * 26,
       sizePx: 2 + random() * 4,
       opacity: 0.25 + random() * 0.45,
@@ -30,12 +33,15 @@ export const Snowfall: FC = () => {
     }));
   }, []);
 
+  const time = frame / fps;
+
   return (
     <AbsoluteFill>
       {flakes.map((flake, index) => {
-        const traveled = (flake.startYPercent + frame * flake.speedPercentPerFrame + 130) % 120;
+        const traveled = (flake.startYPercent + time * flake.speedPercentPerSecond + 130) % 120;
         const yPercent = traveled - 10;
-        const drift = Math.sin(frame / 48 + flake.phase) * flake.driftPx;
+        const drift =
+          Math.sin((time / SNOW.driftPeriodSeconds) * Math.PI * 2 + flake.phase) * flake.driftPx;
         return (
           <div
             key={index}

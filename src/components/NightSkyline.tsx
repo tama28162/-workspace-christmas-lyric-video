@@ -1,4 +1,4 @@
-import { AbsoluteFill, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
 import { useMemo } from 'react';
 import type { FC } from 'react';
 import { PALETTE, SKY } from '../config';
@@ -33,6 +33,7 @@ const WINDOWS: ReadonlyArray<{ x: number; y: number; w: number; h: number }> = [
 
 export const NightSkyline: FC = () => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
 
   const stars = useMemo<Star[]>(() => {
     const random = createSeededRandom(SKY.seed);
@@ -67,7 +68,13 @@ export const NightSkyline: FC = () => {
 
         {stars.map((star) => {
           const twinkle =
-            0.3 + 0.4 * (0.5 + 0.5 * Math.sin(frame / SKY.twinklePeriodFrames + star.phase));
+            0.3 +
+            0.4 *
+              (0.5 +
+                0.5 *
+                  Math.sin(
+                    ((frame / fps) / SKY.twinklePeriodSeconds) * Math.PI * 2 + star.phase,
+                  ));
           return (
             <circle
               key={`${star.xPercent}-${star.yPercent}`}

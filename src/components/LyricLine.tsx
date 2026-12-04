@@ -12,9 +12,10 @@ import { PALETTE, TEXT, TIMING } from '../config';
 type LyricLineProps = {
   english: string;
   indonesian: string;
+  holdFrames: number;
 };
 
-export const LyricLine: FC<LyricLineProps> = ({ english, indonesian }) => {
+export const LyricLine: FC<LyricLineProps> = ({ english, indonesian, holdFrames }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -34,7 +35,7 @@ export const LyricLine: FC<LyricLineProps> = ({ english, indonesian }) => {
 
   const exit = interpolate(
     frame,
-    [TIMING.lineHoldFrames - TIMING.lineExitFrames, TIMING.lineHoldFrames],
+    [holdFrames - TIMING.lineExitFrames, holdFrames],
     [1, 0],
     {
       extrapolateLeft: 'clamp',

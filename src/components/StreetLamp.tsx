@@ -1,10 +1,11 @@
-import { AbsoluteFill, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
 import type { FC } from 'react';
 import { LAYOUT, PALETTE, streetLightFlicker } from '../config';
 
 export const StreetLamp: FC = () => {
   const frame = useCurrentFrame();
-  const flicker = streetLightFlicker(frame);
+  const { fps } = useVideoConfig();
+  const flicker = streetLightFlicker(frame, fps);
 
   return (
     <AbsoluteFill>
