@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { TIMING, VIDEO } from './config';
 import { LRC, parseLrc } from './lyrics';
-import { resolveSegment } from './timing';
+import { resolveSegment, segmentPropsSchema } from './timing';
 
 const LINES = parseLrc(LRC);
 
 describe('resolveSegment', () => {
   it('resolves the default segment with monotonic, non-overlapping lines', () => {
-    const segment = resolveSegment(LINES, { firstLineStartSeconds: 82.17, lineCount: 3 });
+    const segment = resolveSegment(LINES, { firstLineStartSeconds: 82.17, lineCount: 3, format: 'landscape' });
     expect(segment.lines).toHaveLength(3);
     expect(segment.lines[0].startFrame).toBe(0);
     expect(segment.lines.map((line) => line.english)).toEqual([
@@ -24,29 +24,64 @@ describe('resolveSegment', () => {
   });
 
   it('attaches translations only to translated lines', () => {
-    const segment = resolveSegment(LINES, { firstLineStartSeconds: 82.17, lineCount: 3 });
+    const segment = resolveSegment(LINES, { firstLineStartSeconds: 82.17, lineCount: 3, format: 'landscape' });
     expect(segment.lines.every((line) => line.indonesian !== null)).toBe(true);
-    const verse = resolveSegment(LINES, { firstLineStartSeconds: 5.1, lineCount: 2 });
+    const verse = resolveSegment(LINES, { firstLineStartSeconds: 5.1, lineCount: 2, format: 'landscape' });
     expect(verse.lines.every((line) => line.indonesian === null)).toBe(true);
   });
 
   it('derives duration from the last line plus the outro', () => {
-    const segment = resolveSegment(LINES, { firstLineStartSeconds: 82.17, lineCount: 3 }, 60);
+    const segment = resolveSegment(
+      LINES,
+      { firstLineStartSeconds: 82.17, lineCount: 3, format: 'landscape' },
+      60,
+    );
     const last = segment.lines[segment.lines.length - 1];
     const expected = last.startFrame + last.holdFrames + Math.round(TIMING.outroSeconds * 60);
     expect(segment.durationInFrames).toBe(expected);
   });
 
   it('scales wall-clock duration with fps', () => {
-    const at30 = resolveSegment(LINES, { firstLineStartSeconds: 82.17, lineCount: 3 }, 30);
-    const at60 = resolveSegment(LINES, { firstLineStartSeconds: 82.17, lineCount: 3 }, 60);
+    const at30 = resolveSegment(
+      LINES,
+      { firstLineStartSeconds: 82.17, lineCount: 3, format: 'landscape' },
+      30,
+    );
+    const at60 = resolveSegment(
+      LINES,
+      { firstLineStartSeconds: 82.17, lineCount: 3, format: 'landscape' },
+      60,
+    );
     expect(at60.durationInFrames).toBeCloseTo(at30.durationInFrames * 2, -1);
     expect(VIDEO.fps).toBe(60);
   });
 
   it('throws for empty ranges, non-integer counts, and truncated songs', () => {
-    expect(() => resolveSegment(LINES, { firstLineStartSeconds: 999, lineCount: 3 })).toThrow();
-    expect(() => resolveSegment(LINES, { firstLineStartSeconds: 82.17, lineCount: 0 })).toThrow();
-    expect(() => resolveSegment(LINES, { firstLineStartSeconds: 82.17, lineCount: 99 })).toThrow();
+    expect(() => resolveSegment(LINES, { firstLineStartSeconds: 999, lineCount: 3, format: 'landscape' })).toThrow();
+    expect(() => resolveSegment(LINES, { firstLineStartSeconds: 82.17, lineCount: 0, format: 'landscape' })).toThrow();
+    expect(() => resolveSegment(LINES, { firstLineStartSeconds: 82.17, lineCount: 99, format: 'landscape' })).toThrow();
+  });
+});
+
+describe('segmentPropsSchema', () => {
+  it('accepts both formats with valid ranges', () => {
+    expect(
+      segmentPropsSchema.safeParse({ firstLineStartSeconds: 82.17, lineCount: 3, format: 'landscape' }).success,
+    ).toBe(true);
+    expect(
+      segmentPropsSchema.safeParse({ firstLineStartSeconds: 5.1, lineCount: 6, format: 'portrait' }).success,
+    ).toBe(true);
+  });
+
+  it('rejects unknown formats and invalid counts', () => {
+    expect(
+      segmentPropsSchema.safeParse({ firstLineStartSeconds: 82.17, lineCount: 3, format: 'square' }).success,
+    ).toBe(false);
+    expect(
+      segmentPropsSchema.safeParse({ firstLineStartSeconds: 82.17, lineCount: 0, format: 'landscape' }).success,
+    ).toBe(false);
+    expect(
+      segmentPropsSchema.safeParse({ firstLineStartSeconds: -1, lineCount: 3, format: 'landscape' }).success,
+    ).toBe(false);
   });
 });

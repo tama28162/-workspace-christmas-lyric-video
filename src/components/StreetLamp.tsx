@@ -1,10 +1,11 @@
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
 import type { FC } from 'react';
-import { LAYOUT, PALETTE, streetLightFlicker } from '../config';
+import { FORMATS, PALETTE, formatForSize, streetLightFlicker } from '../config';
 
 export const StreetLamp: FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
+  const format = FORMATS[formatForSize(width, height)];
   const flicker = streetLightFlicker(frame, fps);
 
   return (
@@ -13,10 +14,10 @@ export const StreetLamp: FC = () => {
         viewBox="0 0 210 600"
         style={{
           position: 'absolute',
-          right: `${LAYOUT.lampRightPercent}%`,
-          bottom: LAYOUT.lampBottomPx,
-          width: LAYOUT.lampWidthPx,
-          height: LAYOUT.lampHeightPx,
+          right: `${format.lampRightPercent}%`,
+          bottom: format.lampBottomPx,
+          width: format.lampWidthPx,
+          height: format.lampHeightPx,
           display: 'block',
         }}
       >

@@ -1,7 +1,14 @@
-import { AbsoluteFill, Audio, Sequence, staticFile, useVideoConfig } from 'remotion';
+import {
+  AbsoluteFill,
+  Audio,
+  Sequence,
+  staticFile,
+  useCurrentFrame,
+  useVideoConfig,
+} from 'remotion';
 import { useMemo } from 'react';
 import type { FC } from 'react';
-import { AUDIO, PALETTE, TIMING } from './config';
+import { AUDIO, CAMERA, MOOD, PALETTE, TIMING } from './config';
 import { LRC, parseLrc } from './lyrics';
 import { resolveSegment, secondsToFrames } from './timing';
 import type { SegmentProps } from './timing';
@@ -11,13 +18,17 @@ import { Snowfall } from './components/Snowfall';
 import { StreetLamp } from './components/StreetLamp';
 
 export const LyricVideo: FC<SegmentProps> = (props) => {
-  const { fps } = useVideoConfig();
+  const frame = useCurrentFrame();
+  const { fps, durationInFrames } = useVideoConfig();
 
   const segment = useMemo(() => resolveSegment(parseLrc(LRC), props, fps), [props, fps]);
 
   const audioStartFrame =
     secondsToFrames(props.firstLineStartSeconds, fps) +
     secondsToFrames(AUDIO.latencyMs / 1000, fps);
+
+  const progress = durationInFrames > 1 ? Math.min(frame / (durationInFrames - 1), 1) : 0;
+  const zoom = 1 + CAMERA.pushInScale * progress;
 
   return (
     <AbsoluteFill
@@ -26,26 +37,40 @@ export const LyricVideo: FC<SegmentProps> = (props) => {
         overflow: 'hidden',
       }}
     >
-      <Audio src={staticFile(AUDIO.fileName)} startFrom={audioStartFrame} />
+      <AbsoluteFill
+        style={{
+          transform: `scale(${zoom})`,
+          transformOrigin: `${CAMERA.originXPercent}% ${CAMERA.originYPercent}%`,
+        }}
+      >
+        <AbsoluteFill
+          style={{
+            background: PALETTE.skyTop,
+            opacity: MOOD.skyDarkenMaxOpacity * progress,
+          }}
+        />
 
-      <NightSkyline />
-      <StreetLamp />
+        <Audio src={staticFile(AUDIO.fileName)} startFrom={audioStartFrame} />
 
-      {segment.lines.map((line) => (
-        <Sequence
-          key={`${line.startFrame}-${line.english}`}
-          from={line.startFrame}
-          durationInFrames={line.holdFrames + secondsToFrames(TIMING.lineTailSeconds, fps)}
-        >
-          <LyricLine
-            english={line.english}
-            indonesian={line.indonesian}
-            holdFrames={line.holdFrames}
-          />
-        </Sequence>
-      ))}
+        <NightSkyline />
+        <StreetLamp />
 
-      <Snowfall />
+        {segment.lines.map((line) => (
+          <Sequence
+            key={`${line.startFrame}-${line.english}`}
+            from={line.startFrame}
+            durationInFrames={line.holdFrames + secondsToFrames(TIMING.lineTailSeconds, fps)}
+          >
+            <LyricLine
+              english={line.english}
+              indonesian={line.indonesian}
+              holdFrames={line.holdFrames}
+            />
+          </Sequence>
+        ))}
+
+        <Snowfall />
+      </AbsoluteFill>
 
       <AbsoluteFill
         style={{

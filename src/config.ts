@@ -1,8 +1,42 @@
 export const VIDEO = {
   fps: 60,
-  width: 1920,
-  height: 1080,
 } as const;
+
+export const FORMATS = {
+  landscape: {
+    width: 1920,
+    height: 1080,
+    primaryFontSizePx: 72,
+    secondaryFontSizePx: 32,
+    maxWidthPercent: 74,
+    lampWidthPx: 210,
+    lampHeightPx: 600,
+    lampBottomPx: 72,
+    lampRightPercent: 9,
+    moonSizePercent: 4.8,
+    moonTopPercent: 17,
+    moonLeftPercent: 19.8,
+  },
+  portrait: {
+    width: 1080,
+    height: 1920,
+    primaryFontSizePx: 52,
+    secondaryFontSizePx: 26,
+    maxWidthPercent: 86,
+    lampWidthPx: 130,
+    lampHeightPx: 380,
+    lampBottomPx: 48,
+    lampRightPercent: 6,
+    moonSizePercent: 7.5,
+    moonTopPercent: 12,
+    moonLeftPercent: 22,
+  },
+} as const;
+
+export type VideoFormatName = keyof typeof FORMATS;
+
+export const formatForSize = (width: number, height: number): VideoFormatName =>
+  width >= height ? 'landscape' : 'portrait';
 
 export const AUDIO = {
   fileName: 'merry-christmas-please-dont-call.mp3',
@@ -12,6 +46,21 @@ export const AUDIO = {
 export const MUSIC = {
   bpm: 112,
   pulseScalePercent: 0.015,
+} as const;
+
+export const CAMERA = {
+  pushInScale: 0.035,
+  originXPercent: 50,
+  originYPercent: 58,
+} as const;
+
+export const MOOD = {
+  windowDimFloor: 0.12,
+  windowFadeStartPercent: 0.15,
+  windowFadeSpanPercent: 0.65,
+  windowFadeDurationPercent: 0.2,
+  keepLitWindowCount: 2,
+  skyDarkenMaxOpacity: 0.16,
 } as const;
 
 export const TIMING = {
@@ -39,23 +88,15 @@ export const PALETTE = {
   windowLight: '#f0b46a',
   flake: '#e8eefb',
   textPrimary: '#f4f1ea',
+  textFuture: '#5d6a82',
   textSecondary: '#93a1b8',
   textShadow: '0 2px 26px rgba(3, 6, 14, 0.9)',
 } as const;
 
 export const TEXT = {
-  primary: {
-    fontFamily: 'Georgia, "Times New Roman", serif',
-    fontWeight: 500,
-    fontSizePx: 64,
-  },
-  secondary: {
-    fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
-    fontWeight: 400,
-    fontSizePx: 30,
-  },
+  primaryFontWeight: 600,
+  secondaryFontWeight: 400,
   letterSpacingEm: 0.01,
-  maxWidthPercent: 74,
   translationMarginTopPx: 26,
 } as const;
 
@@ -117,14 +158,7 @@ export const SNOW = {
 
 export const SKY = {
   starCount: 90,
-  maxStarHeightPercent: 62,
+  maxStarHeightPercent: 55,
   twinklePeriodSeconds: (2 * Math.PI * 14) / 30,
   seed: 405,
-} as const;
-
-export const LAYOUT = {
-  lampRightPercent: 9,
-  lampBottomPx: 72,
-  lampWidthPx: 210,
-  lampHeightPx: 600,
 } as const;

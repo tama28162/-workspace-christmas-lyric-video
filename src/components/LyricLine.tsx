@@ -7,7 +7,16 @@ import {
   useVideoConfig,
 } from 'remotion';
 import type { FC } from 'react';
-import { MUSIC, PALETTE, TEXT, TIMING, streetLightFlicker } from '../config';
+import {
+  FORMATS,
+  MUSIC,
+  PALETTE,
+  TEXT,
+  TIMING,
+  formatForSize,
+  streetLightFlicker,
+} from '../config';
+import { FONT_FAMILIES } from '../fonts';
 
 type LyricLineProps = {
   english: string;
@@ -17,7 +26,8 @@ type LyricLineProps = {
 
 export const LyricLine: FC<LyricLineProps> = ({ english, indonesian, holdFrames }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
+  const format = FORMATS[formatForSize(width, height)];
 
   const enterDurationFrames = Math.round(TIMING.lineEnterSeconds * fps);
   const exitDurationFrames = Math.round(TIMING.lineExitSeconds * fps);
@@ -56,6 +66,21 @@ export const LyricLine: FC<LyricLineProps> = ({ english, indonesian, holdFrames 
   const scale = interpolate(enter, [0, 1], [0.965, 1]) * pulse;
   const subTranslateY = interpolate(subEnter, [0, 1], [22, 0]);
 
+  const words = english.split(' ');
+  const weights = words.map((word) => word.length + 1);
+  const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+  const spokenProgress = Math.min(frame / holdFrames, 1);
+  let spokenCount = 0;
+  let weightAccumulator = 0;
+  for (let index = 0; index < words.length; index += 1) {
+    weightAccumulator += weights[index];
+    if (weightAccumulator / totalWeight <= spokenProgress + 1e-9) {
+      spokenCount = index + 1;
+    } else {
+      break;
+    }
+  }
+
   return (
     <AbsoluteFill
       style={{
@@ -64,12 +89,18 @@ export const LyricLine: FC<LyricLineProps> = ({ english, indonesian, holdFrames 
         opacity: exit,
       }}
     >
-      <div style={{ textAlign: 'center', maxWidth: `${TEXT.maxWidthPercent}%`, padding: '0 2%' }}>
+      <div
+        style={{
+          textAlign: 'center',
+          maxWidth: `${format.maxWidthPercent}%`,
+          padding: '0 2%',
+        }}
+      >
         <div
           style={{
-            fontFamily: TEXT.primary.fontFamily,
-            fontWeight: TEXT.primary.fontWeight,
-            fontSize: TEXT.primary.fontSizePx,
+            fontFamily: FONT_FAMILIES.primary,
+            fontWeight: TEXT.primaryFontWeight,
+            fontSize: format.primaryFontSizePx,
             letterSpacing: `${TEXT.letterSpacingEm}em`,
             lineHeight: 1.25,
             color: PALETTE.textPrimary,
@@ -78,15 +109,22 @@ export const LyricLine: FC<LyricLineProps> = ({ english, indonesian, holdFrames 
             transform: `translateY(${translateY}px) scale(${scale})`,
           }}
         >
-          {english}
+          {words.map((word, index) => (
+            <span
+              key={`${index}-${word}`}
+              style={{ color: index < spokenCount ? PALETTE.textPrimary : PALETTE.textFuture }}
+            >
+              {index < words.length - 1 ? `${word} ` : word}
+            </span>
+          ))}
         </div>
         {indonesian === null ? null : (
           <div
             style={{
               marginTop: TEXT.translationMarginTopPx,
-              fontFamily: TEXT.secondary.fontFamily,
-              fontWeight: TEXT.secondary.fontWeight,
-              fontSize: TEXT.secondary.fontSizePx,
+              fontFamily: FONT_FAMILIES.secondary,
+              fontWeight: TEXT.secondaryFontWeight,
+              fontSize: format.secondaryFontSizePx,
               letterSpacing: `${TEXT.letterSpacingEm}em`,
               lineHeight: 1.4,
               color: PALETTE.textSecondary,

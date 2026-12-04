@@ -1,10 +1,19 @@
+import { z } from 'zod';
 import { TIMING, VIDEO } from './config';
 import { translatedLine } from './lyrics';
 import type { LrcLine } from './lyrics';
+import type { VideoFormatName } from './config';
+
+export const segmentPropsSchema = z.object({
+  firstLineStartSeconds: z.number().finite().min(0),
+  lineCount: z.number().int().min(1).max(32),
+  format: z.enum(['landscape', 'portrait']),
+});
 
 export type SegmentProps = {
   firstLineStartSeconds: number;
   lineCount: number;
+  format: VideoFormatName;
 };
 
 export type ResolvedLine = {

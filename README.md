@@ -5,7 +5,7 @@
 2D lyric video built with [Remotion](https://remotion.dev) for Bleachers — "Merry Christmas,
 Please Don't Call". Bilingual lyrics (English primary, Indonesian translation) synced to the
 studio recording, a flickering street lamp, layered falling snow, and a quiet Christmas-night
-skyline. Rendered at 60 fps, 1920×1080.
+skyline. Rendered at 60 fps, 1920×1080 (or 1080×1920 for vertical).
 
 ## Audio
 
@@ -33,6 +33,26 @@ line holds until the next vocal entry, and the composition duration is derived a
 Translations are attached by exact line text in `TRANSLATIONS` — lines without one render
 English-only.
 
+## Formats
+
+The composition validates its props with a zod schema and picks its layout from the frame size:
+`landscape` (1920×1080) or `portrait` (1080×1920). Render the vertical cut with
+
+```bash
+npx remotion render src/index.ts ChristmasPleaseDontCallSegment out/segment-vertical.mp4 \
+  --props='{"format":"portrait"}'
+```
+
+Typography, lamp, and moon scale per format in `FORMATS`; the camera performs a slow push-in over
+the segment, and windows fade out one by one as the mood darkens.
+
+## Fonts
+
+Cormorant Garamond (primary) and Inter (secondary) are bundled locally in `public/fonts/` and
+registered via `@font-face` in `src/fonts.ts`, gated behind `delayRender` so rendering waits for
+the font files — no network requests at render time. Both families are distributed under the SIL
+Open Font License (`public/fonts/OFL.txt`).
+
 ## Commands
 
 ```bash
@@ -42,7 +62,12 @@ npm run lint     # eslint + tsc
 npm test         # vitest (timing, parser, flicker determinism)
 npm run build    # remotion bundle
 npm run render   # default segment to out/segment.mp4
+npm run visual-check  # render 5 stills and pixel-compare against docs/golden
 ```
+
+`npm run visual-check` fails when a rendered frame drifts more than 0.5% from its golden image;
+regenerate the goldens with `npx remotion still ... --scale=0.5` after an intentional visual
+change.
 
 ## Configuration
 
@@ -56,4 +81,5 @@ All magic values live in `src/config.ts`:
 
 The street-lamp flicker (`streetLightFlicker`), snowfall, and star twinkle are deterministic
 functions of `useCurrentFrame()` expressed in seconds; the lamp's dropout also casts a soft warm
-glow on the current lyric line.
+glow on the current lyric line, and upcoming karaoke words render dimmer. The word-highlight
+boundary is a length-weighted approximation of the vocal, not word-accurate transcription.
