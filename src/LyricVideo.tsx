@@ -72,6 +72,7 @@ export const LyricVideo: FC<SegmentProps> = (props) => {
               english={line.english}
               indonesian={line.indonesian}
               holdFrames={line.holdFrames}
+              words={line.words}
             />
           </Sequence>
         ))}

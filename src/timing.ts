@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { TIMING, VIDEO } from './config';
 import { translatedLine } from './lyrics';
 import type { LrcLine } from './lyrics';
+import type { KaraokeWord } from './karaoke';
 import type { VideoFormatName } from './config';
 
 export const segmentPropsSchema = z.object({
@@ -27,6 +28,7 @@ export type ResolvedLine = {
   indonesian: string | null;
   startFrame: number;
   holdFrames: number;
+  words: KaraokeWord[];
 };
 
 export type ResolvedSegment = {
@@ -62,8 +64,6 @@ export const resolveSegment = (
     throw new Error(`Requested ${props.lineCount} lines but only ${selected.length} are available`);
   }
 
-  const minHoldFrames = secondsToFrames(TIMING.lineEnterSeconds + TIMING.lineExitSeconds, fps);
-
   const lines = selected.map((line, index) => {
     const startFrame = secondsToFrames(line.startSeconds - selected[0].startSeconds, fps);
     const nextStartSeconds =
@@ -71,16 +71,15 @@ export const resolveSegment = (
         ? selected[index + 1].startSeconds
         : line.startSeconds + TIMING.lastLineHoldSeconds;
     const holdFrames = secondsToFrames(nextStartSeconds - line.startSeconds, fps);
-    if (holdFrames < minHoldFrames) {
-      throw new Error(
-        `Line "${line.text}" holds for ${holdFrames} frames but enter and exit need ${minHoldFrames}`,
-      );
-    }
     return {
       english: line.text,
       indonesian: translatedLine(line.text),
       startFrame,
       holdFrames,
+      words: line.words.map((word) => ({
+        text: word.text,
+        startFrame: Math.max(0, secondsToFrames(word.startSeconds - line.startSeconds, fps)),
+      })),
     };
   });
 

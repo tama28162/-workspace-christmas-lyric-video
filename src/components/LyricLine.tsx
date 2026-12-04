@@ -17,20 +17,34 @@ import {
   streetLightFlicker,
 } from '../config';
 import { FONT_FAMILIES } from '../fonts';
+import { approxSpokenCount, spokenWordCount } from '../karaoke';
+import type { KaraokeWord } from '../karaoke';
 
 type LyricLineProps = {
   english: string;
   indonesian: string | null;
   holdFrames: number;
+  words: KaraokeWord[];
 };
 
-export const LyricLine: FC<LyricLineProps> = ({ english, indonesian, holdFrames }) => {
+export const LyricLine: FC<LyricLineProps> = ({ english, indonesian, holdFrames, words }) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const format = FORMATS[formatForSize(width, height)];
+  const availableSeconds = holdFrames / fps;
 
-  const enterDurationFrames = Math.round(TIMING.lineEnterSeconds * fps);
-  const exitDurationFrames = Math.round(TIMING.lineExitSeconds * fps);
+  const enterDurationFrames = Math.max(
+    1,
+    Math.round(
+      Math.min(TIMING.lineEnterSeconds, availableSeconds * TIMING.rapidEnterHoldShare) * fps,
+    ),
+  );
+  const exitDurationFrames = Math.max(
+    1,
+    Math.round(
+      Math.min(TIMING.lineExitSeconds, availableSeconds * TIMING.rapidExitHoldShare) * fps,
+    ),
+  );
   const subDelayFrames = Math.round(TIMING.translationDelaySeconds * fps);
 
   const enter = spring({
@@ -66,20 +80,11 @@ export const LyricLine: FC<LyricLineProps> = ({ english, indonesian, holdFrames 
   const scale = interpolate(enter, [0, 1], [0.965, 1]) * pulse;
   const subTranslateY = interpolate(subEnter, [0, 1], [22, 0]);
 
-  const words = english.split(' ');
-  const weights = words.map((word) => word.length + 1);
-  const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
-  const spokenProgress = Math.min(frame / holdFrames, 1);
-  let spokenCount = 0;
-  let weightAccumulator = 0;
-  for (let index = 0; index < words.length; index += 1) {
-    weightAccumulator += weights[index];
-    if (weightAccumulator / totalWeight <= spokenProgress + 1e-9) {
-      spokenCount = index + 1;
-    } else {
-      break;
-    }
-  }
+  const englishWords = english.split(' ');
+  const spokenCount =
+    words.length > 0
+      ? spokenWordCount(words, frame)
+      : approxSpokenCount(english, frame, holdFrames);
 
   return (
     <AbsoluteFill
@@ -109,12 +114,12 @@ export const LyricLine: FC<LyricLineProps> = ({ english, indonesian, holdFrames 
             transform: `translateY(${translateY}px) scale(${scale})`,
           }}
         >
-          {words.map((word, index) => (
+          {englishWords.map((word, index) => (
             <span
               key={`${index}-${word}`}
               style={{ color: index < spokenCount ? PALETTE.textPrimary : PALETTE.textFuture }}
             >
-              {index < words.length - 1 ? `${word} ` : word}
+              {index < englishWords.length - 1 ? `${word} ` : word}
             </span>
           ))}
         </div>

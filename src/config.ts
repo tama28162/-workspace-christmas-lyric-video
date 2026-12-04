@@ -70,6 +70,8 @@ export const TIMING = {
   translationDelaySeconds: 0.27,
   lastLineHoldSeconds: 3.2,
   outroSeconds: 1.4,
+  rapidEnterHoldShare: 0.45,
+  rapidExitHoldShare: 0.3,
 } as const;
 
 export const PALETTE = {

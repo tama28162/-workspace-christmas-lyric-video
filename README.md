@@ -20,8 +20,9 @@ If your copy drifts against the lyrics, adjust `AUDIO.latencyMs` in `src/config.
 
 ## Segments
 
-Line timings live in `src/lyrics.ts` as a synced LRC (only sections with verified timestamps are
-included). A segment is selected by props — no code changes needed:
+Line timings live in `src/lyrics.ts` as an enhanced word-level LRC covering the full song — 52
+bilingual lines, every word carrying a verified timestamp from the official word-sync data. A
+segment is selected by props — no code changes needed:
 
 ```bash
 npx remotion render src/index.ts ChristmasPleaseDontCallSegment out/segment.mp4 \
@@ -97,6 +98,8 @@ All magic values live in `src/config.ts`:
 
 The street-lamp flicker (`streetLightFlicker`), snowfall, and star twinkle are deterministic
 functions of `useCurrentFrame()` expressed in seconds; the lamp's dropout also casts a soft warm
-glow on the current lyric line, upcoming karaoke words render dimmer, and the segment fades to
-black across `TIMING.outroSeconds`. The word-highlight
-boundary is a length-weighted approximation of the vocal, not word-accurate transcription.
+glow on the current lyric line, and the segment fades to
+black across `TIMING.outroSeconds`. Karaoke highlighting is word-accurate: each word brightens at
+its LRC timestamp, and lines without word tags fall back to a length-weighted approximation. Lines
+that enter less than `lineEnterSeconds + lineExitSeconds` before the next vocal scale their
+enter/exit animations down instead of being rejected, so rapid outro lines still render.

@@ -27,19 +27,46 @@ describe('resolveSegment', () => {
     }
   });
 
-  it('attaches translations only to translated lines', () => {
+  it('attaches translations and word timings to every line', () => {
     const segment = resolveSegment(LINES, {
       firstLineStartSeconds: 82.17,
       lineCount: 3,
       format: 'landscape',
     });
     expect(segment.lines.every((line) => line.indonesian !== null)).toBe(true);
-    const verse = resolveSegment(LINES, {
-      firstLineStartSeconds: 5.1,
+    expect(segment.lines[0].words.map((word) => word.text)).toEqual([
+      'Oh',
+      'golden',
+      'boy',
+      'you',
+      'shined',
+      'a',
+      'light',
+      'on',
+      'our',
+      'home',
+    ]);
+    expect(segment.lines[0].words[0].startFrame).toBe(0);
+    expect(
+      segment.lines[0].words.every(
+        (word, index) =>
+          index === 0 || word.startFrame > segment.lines[0].words[index - 1].startFrame,
+      ),
+    ).toBe(true);
+  });
+
+  it('resolves rapid split lines without throwing', () => {
+    const rapid = resolveSegment(LINES, {
+      firstLineStartSeconds: 164.74,
       lineCount: 2,
       format: 'landscape',
     });
-    expect(verse.lines.every((line) => line.indonesian === null)).toBe(true);
+    expect(rapid.lines.map((line) => line.english)).toEqual([
+      'Merry Christmas',
+      "I'm not yours at all",
+    ]);
+    expect(rapid.lines[0].holdFrames).toBe(80);
+    expect(rapid.lines[1].holdFrames).toBeGreaterThan(0);
   });
 
   it('derives duration from the last line plus the outro', () => {
